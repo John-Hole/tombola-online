@@ -57,8 +57,7 @@ body.darkTheme {
   grid-template-columns: repeat(4, 1fr);
   height: 4px;
   width: 100%;
-  position: sticky;
-  top: 0;
+  position: relative;
   z-index: 20;
 }
 .top-stripe span:nth-child(1) { background: #a9998d; }
@@ -66,13 +65,13 @@ body.darkTheme {
 .top-stripe span:nth-child(3) { background: #f30; }
 .top-stripe span:nth-child(4) { background: #901d00; }
 
-/* Pulsante uscita in alto a destra */
+/* Pulsante uscita in alto a destra (scrolla con la pagina come l'originale) */
 .exit-btn {
-  position: fixed;
-  top: max(16px, env(safe-area-inset-top));
-  right: 16px;
-  width: 40px;
-  height: 40px;
+  position: absolute;
+  top: 22px;
+  right: 20px;
+  width: 34px;
+  height: 34px;
   display: grid;
   place-items: center;
   border: 0;
@@ -100,7 +99,7 @@ body.home .exit-btn {
 .site-header {
   display: flex;
   justify-content: center;
-  padding: 26px 16px 24px;
+  padding: 35px 16px 35px;
 }
 
 .logo {
@@ -133,7 +132,7 @@ body.home .exit-btn {
   margin: 0;
   font-family: "Pacifico", "Brush Script MT", cursive;
   font-weight: 400;
-  font-size: 38px;
+  font-size: 40px;
   line-height: 1.05;
   color: var(--red01);
   letter-spacing: -0.5px;
@@ -144,12 +143,12 @@ body.home .exit-btn {
 
 .logo-badge {
   display: inline-block;
-  margin-top: 4px;
-  padding: 1px 10px 2px;
+  margin-top: 5px;
+  padding: 1px 11px 2px;
   border: 2px solid var(--orange01);
   border-radius: 7px;
   color: var(--orange02);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 800;
   letter-spacing: 0.9px;
   line-height: 1.25;
@@ -263,15 +262,15 @@ body.darkTheme .pill-btn-soft {
   color: var(--beige02);
 }
 
-/* Vista Cartelle (fedelissima a TombolaGratis.it) */
+/* Vista Cartelle (fedelissima a TombolaGratis.it: 454px tabella + 18px padding = 490px) */
 .cartelle-view {
   padding: 0 12px;
-  margin-bottom: 42px;
+  margin-bottom: 50px;
 }
 
 .cartellaWrapper {
   background: var(--surface);
-  width: 454px;
+  width: 490px;
   max-width: 100%;
   box-shadow: var(--card-shadow);
   border-radius: 20px;
@@ -294,9 +293,9 @@ body.darkTheme .pill-btn-soft {
   border: 1px solid var(--grid-border);
   color: var(--text-main);
   text-align: center;
-  width: 46px;
-  height: 46px;
-  font-size: 21px;
+  width: 49px;
+  height: 49px;
+  font-size: 22px;
   font-weight: 600;
   position: relative;
   padding: 0;
@@ -349,8 +348,8 @@ body.darkTheme .pill-btn-soft {
 }
 
 .cartellaWrapper td.selected::before {
-  width: 40px;
-  height: 36px;
+  width: 42px;
+  height: 39px;
 }
 
 .cartellaWrapper td.selected span {
@@ -358,7 +357,7 @@ body.darkTheme .pill-btn-soft {
   width: 22px;
   height: 18px;
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 600;
   justify-content: flex-end;
   align-items: flex-start;
 }
@@ -378,11 +377,11 @@ body.edit-mode .cartellaWrapper td.emptyCell::after {
   font-weight: 600;
 }
 
-/* Mobile identico a tombolagratis.it (5 colonne compatte senza celle vuote) */
+/* Mobile identico a tombolagratis.it (253px tabella + 18px padding = 289px, 5 colonne compatte) */
 @media (max-width: 490px) {
   body:not(.mobile-full-grid) .cartellaWrapper {
-    width: 253px;
-    padding: 14px;
+    width: 289px;
+    padding: 18px;
   }
   body:not(.mobile-full-grid) .cartellaWrapper td {
     height: 49px;
@@ -526,22 +525,22 @@ body.edit-mode .cartellaWrapper td.emptyCell::after {
   display: flex;
   align-items: center;
   justify-content: space-around;
-  gap: 10px;
+  gap: 8px;
   width: 220px;
   height: 60px;
-  padding: 0 14px;
+  padding: 0 12px;
   border: 3px solid var(--beige02);
   border-radius: 15px;
-  background: var(--beige01);
+  background: transparent;
 }
 body.darkTheme .bottom-toolbar {
   border-color: var(--dark01);
-  background: var(--dark02);
+  background: transparent;
 }
 
 .bottom-toolbar button {
-  width: 40px;
-  height: 40px;
+  width: 35px;
+  height: 35px;
   border: 0;
   border-radius: 10px;
   background: transparent;
@@ -552,12 +551,18 @@ body.darkTheme .bottom-toolbar {
   touch-action: manipulation;
   transition: background-color 0.2s ease, color 0.2s ease;
 }
+body.darkTheme .bottom-toolbar button {
+  color: var(--grey02);
+}
 .bottom-toolbar .tb-fill {
   fill: var(--beige02);
 }
 body.darkTheme .bottom-toolbar .tb-fill {
-  fill: var(--dark01);
+  fill: transparent;
 }
+.bottom-toolbar .icon-bulb-dark { display: none; }
+body.darkTheme .bottom-toolbar .icon-bulb-light { display: none; }
+body.darkTheme .bottom-toolbar .icon-bulb-dark { display: block; }
 .bottom-toolbar button:hover {
   background: rgba(169, 153, 141, 0.14);
   color: var(--grey02);

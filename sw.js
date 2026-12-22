@@ -1,5 +1,5 @@
 /* Service Worker PWA per Tombola Web (offline-ready, aggiornamenti rapidi) */
-const CACHE_NAME = "tombola-pwa-v1";
+const CACHE_NAME = "tombola-pwa-v2";
 const PRECACHE_ASSETS = [
   "./",
   "./index.html",
