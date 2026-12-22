@@ -552,6 +552,12 @@ body.darkTheme .bottom-toolbar {
   touch-action: manipulation;
   transition: background-color 0.2s ease, color 0.2s ease;
 }
+.bottom-toolbar .tb-fill {
+  fill: var(--beige02);
+}
+body.darkTheme .bottom-toolbar .tb-fill {
+  fill: var(--dark01);
+}
 .bottom-toolbar button:hover {
   background: rgba(169, 153, 141, 0.14);
   color: var(--grey02);
