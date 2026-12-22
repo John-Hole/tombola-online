@@ -837,4 +837,37 @@
   // Avvio
   applyHashRoute();
   render();
+
+  // Registrazione Service Worker PWA (offline-ready + installabile su Android/iOS)
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    });
+  }
+
+  // Pulsante discreto "Installa app" dentro il pannello quando il browser lo supporta
+  let deferredInstallPrompt = null;
+  const installPwaBtn = document.getElementById("installPwaBtn");
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    if (installPwaBtn) installPwaBtn.hidden = false;
+  });
+  window.addEventListener("appinstalled", () => {
+    deferredInstallPrompt = null;
+    if (installPwaBtn) installPwaBtn.hidden = true;
+  });
+  if (installPwaBtn) {
+    installPwaBtn.addEventListener("click", async () => {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      try {
+        await deferredInstallPrompt.userChoice;
+      } catch {
+        // annullato
+      }
+      deferredInstallPrompt = null;
+      installPwaBtn.hidden = true;
+    });
+  }
 })();
