@@ -1,14 +1,16 @@
 {
-  "id": "/tombola-online/",
+  "id": "./",
   "name": "Tombola Gratis",
   "short_name": "Tombola",
-  "description": "Tombola online con cartelle e tabellone, utilizzabile anche offline.",
+  "description": "Tombola italiana online con cartelle 3×9 regolari e tabellone 1–90, utilizzabile anche offline.",
   "lang": "it",
+  "dir": "ltr",
+  "categories": ["games", "entertainment"],
   "start_url": "./#2",
   "scope": "./",
   "display": "standalone",
-  "display_override": ["standalone", "fullscreen"],
-  "orientation": "portrait-primary",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
   "background_color": "#f5efea",
   "theme_color": "#f5efea",
   "icons": [
@@ -35,6 +37,12 @@
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
+    },
+    {
+      "src": "icon-maskable.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
     }
   ]
 }

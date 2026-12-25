@@ -19,12 +19,14 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body class="cartelle darkOff">
+  <div id="liveAnnouncer" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+
   <div class="top-stripe" aria-hidden="true">
     <span></span><span></span><span></span><span></span>
   </div>
 
   <button type="button" class="exit-btn" id="exitBtn" aria-label="Torna alla schermata iniziale" title="Esci dalla partita">
-    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
       <path d="M5 5l14 14M19 5L5 19"/>
     </svg>
   </button>
@@ -50,7 +52,9 @@
           <circle cx="15" cy="18" r="1.3" fill="#6f3c18" opacity="0.5"/>
         </svg>
       </button>
-      <h1 class="logo-wordmark" id="logoHomeBtn">Tombola</h1>
+      <h1 class="logo-wordmark">
+        <button type="button" class="logo-home-btn" id="logoHomeBtn" aria-label="Torna alla schermata iniziale">Tombola</button>
+      </h1>
       <span class="logo-badge" id="badgeTrigger">GRATIS</span>
     </div>
   </header>
@@ -80,25 +84,35 @@
   <!-- VISTA TABELLONE -->
   <section id="tabelloneView" class="view tabellone-view" hidden aria-label="Tabellone della tombola">
     <div class="tabellone-hero">
-      <div class="extracted-ball" id="lastExtractedBall">—</div>
-      <div class="extracted-meta">
-        <div class="extracted-label" id="extractedMeaning">Pronti per la prima estrazione!</div>
-        <div class="extracted-count"><span id="extractedCount">0</span> / 90 estratti</div>
+      <div class="tabellone-hero-top">
+        <div class="extracted-ball" id="lastExtractedBall" aria-hidden="true">—</div>
+        <div class="extracted-meta">
+          <div class="extracted-label" id="extractedMeaning" aria-live="polite">Pronti per la prima estrazione!</div>
+          <div class="extracted-count"><span id="extractedCount">0</span> / 90 estratti</div>
+        </div>
       </div>
       <div class="tabellone-controls">
         <button type="button" class="pill-btn pill-btn-orange" id="drawNumberBtn">Estrai numero</button>
+        <button type="button" class="pill-btn pill-btn-amber speech-toggle-pill" id="tabelloneSpeechBtn" aria-pressed="false" title="Attiva / disattiva lettura vocale in italiano">
+          <span class="speech-dot" aria-hidden="true"></span>
+          <span id="tabelloneSpeechLabel">Voce IT</span>
+        </button>
         <button type="button" class="pill-btn pill-btn-soft" id="resetBoardBtn">Ricomincia</button>
+      </div>
+      <div class="last-extracted-strip" aria-label="Ultimi 5 numeri estratti">
+        <span class="last-extracted-title">Ultimi 5 estratti</span>
+        <ol class="last-extracted-list" id="lastFiveList"></ol>
       </div>
     </div>
     <div class="tabella-wrapper">
-      <div class="tabella-grid" id="tabelloneGrid"></div>
+      <div class="tabella-grid" id="tabelloneGrid" role="group" aria-label="Tabellone numeri da 1 a 90"></div>
     </div>
   </section>
 
   <!-- FOOTER TOOLBAR -->
   <footer class="footer-toolbar-wrap">
     <div class="bottom-toolbar" role="toolbar" aria-label="Strumenti">
-      <button type="button" id="themeBtn" aria-label="Tema scuro" title="Tema chiaro / scuro">
+      <button type="button" id="themeBtn" aria-label="Attiva tema scuro" aria-pressed="false" title="Tema chiaro / scuro">
         <svg class="icon-bulb-light" viewBox="0 0 30 30" width="30" height="30" fill="none" aria-hidden="true">
           <path class="tb-fill" d="M9.55 15.4c.57 1.27 2.85 3.54 2.85 4.48 0 .3-.1 4.09.3 4.33.13.07.65.12 1.12.16.34.02.74.63 1.13.63.38 0 .75-.6 1.09-.62.59-.03 1.05 0 1.23-.17.22-.22.27-4.33.27-4.33-.12-1.14 2.5-3.41 3.03-4.76.24-.64.38-1.33.38-2.05 0-3.22-2.66-5.82-5.95-5.82s-5.95 2.6-5.95 5.82c0 .83.18 1.62.5 2.33Z" stroke="currentColor" stroke-width="1.8"/>
           <g stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
@@ -124,7 +138,7 @@
           </g>
         </svg>
       </button>
-      <button type="button" id="audioBtn" aria-label="Audio" title="Attiva / disattiva audio">
+      <button type="button" id="audioBtn" aria-label="Attiva effetti sonori" aria-pressed="false" title="Attiva / disattiva audio">
         <svg class="icon-audio-on" viewBox="0 0 30 30" width="30" height="30" fill="none" aria-hidden="true">
           <path class="tb-fill" d="M15.69 7.18v14.66c0 .53-.43.96-.96.96-.22 0-.44-.08-.61-.23l-4.77-4.02a2.2 2.2 0 0 0-1.21-.45l-2.2-.03A.96.96 0 0 1 5 17.11V12c0-.53.43-.95.95-.95l2.16-.01c.46 0 .9-.17 1.24-.47l4.76-4.11a.96.96 0 0 1 1.58.72Z" stroke="currentColor" stroke-width="1.8"/>
           <path d="M19.7 16.53a2.04 2.04 0 0 0 0-4.04M19.7 19.77a5.28 5.28 0 0 0 0-10.52" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
@@ -135,6 +149,17 @@
             <line x1="19.7" y1="11.25" x2="25.7" y2="17.77"/>
             <line x1="25.7" y1="11.25" x2="19.7" y2="17.77"/>
           </g>
+        </svg>
+      </button>
+      <button type="button" id="speechBtn" aria-label="Attiva lettura vocale italiana" aria-pressed="false" title="Lettura vocale numeri (IT)">
+        <svg class="icon-speech-on" viewBox="0 0 30 30" width="30" height="30" fill="none" aria-hidden="true">
+          <path class="tb-fill" d="M6.5 8.5A2.5 2.5 0 0 1 9 6h12a2.5 2.5 0 0 1 2.5 2.5v8.5A2.5 2.5 0 0 1 21 19.5h-6.6l-4.4 4v-4H9a2.5 2.5 0 0 1-2.5-2.5V8.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+          <line x1="11" y1="11" x2="19" y2="11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          <line x1="11" y1="14.8" x2="16.2" y2="14.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+        <svg class="icon-speech-off" viewBox="0 0 30 30" width="30" height="30" fill="none" aria-hidden="true">
+          <path class="tb-fill" d="M6.5 8.5A2.5 2.5 0 0 1 9 6h12a2.5 2.5 0 0 1 2.5 2.5v8.5A2.5 2.5 0 0 1 21 19.5h-6.6l-4.4 4v-4H9a2.5 2.5 0 0 1-2.5-2.5V8.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+          <line x1="9.2" y1="8.8" x2="20.8" y2="16.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
         </svg>
       </button>
       <button type="button" id="helpBtn" aria-label="Come funziona" title="Come funziona">
@@ -174,12 +199,24 @@
     </div>
   </dialog>
 
-  <!-- DIALOG COME FUNZIONA (pulito, identico allo stile originale) -->
+  <!-- DIALOG CONFERMA RESET PROTETTO -->
+  <dialog id="confirmResetDialog" class="tg-dialog" aria-labelledby="confirmResetTitle" aria-describedby="confirmResetDesc">
+    <div class="tg-dialog-inner">
+      <h4 id="confirmResetTitle">Conferma azzeramento</h4>
+      <p id="confirmResetDesc" class="confirm-reset-desc"></p>
+      <div class="dialog-btn-row">
+        <button type="button" class="pill-btn pill-btn-danger" id="confirmResetActionBtn">Sì, azzera</button>
+        <button type="button" class="pill-btn pill-btn-soft" id="confirmResetCancelBtn" data-close="confirmResetDialog">Annulla</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- DIALOG COME FUNZIONA -->
   <dialog id="helpDialog" class="tg-dialog" aria-labelledby="helpDialogTitle">
     <div class="tg-dialog-inner tg-dialog-left">
       <h4 id="helpDialogTitle">Come funziona</h4>
       <p>
-        Un giocatore apre il <strong>Tabellone</strong>, estrae i numeri e li annuncia come nella classica <strong>Tombola</strong>.
+        Un giocatore apre il <strong>Tabellone</strong>, estrae i numeri (con cronologia degli ultimi 5 estratti e lettura vocale italiana opzionale) e li annuncia come nella classica <strong>Tombola</strong>.
         Tutti gli altri scelgono con quante <strong>Cartelle</strong> partecipare e, ad ogni numero estratto, toccano la casella corrispondente per coprirla con il fagiolo.
       </p>
       <p>
@@ -203,7 +240,7 @@
       <button type="button" class="panel-close" id="closePanelBtn" aria-label="Chiudi pannello">×</button>
     </div>
 
-    <div id="prizeAlert" class="prize-alert" hidden></div>
+    <div id="prizeAlert" class="prize-alert" role="status" aria-live="polite" hidden></div>
 
     <!-- Inserimento numero estratto -->
     <form id="addNumberForm" class="add-number-form" autocomplete="off">
@@ -217,13 +254,13 @@
       <button type="submit" class="panel-btn-primary">Aggiungi</button>
     </form>
 
-    <div id="lastActionMsg" class="last-action-msg">Tocca un numero nel selettore o scrivilo sopra.</div>
+    <div id="lastActionMsg" class="last-action-msg" aria-live="polite">Tocca un numero nel selettore o scrivilo sopra.</div>
 
     <!-- Selettore rapido numeri 1-90 -->
     <div class="panel-section">
       <div class="panel-row-label-split">
         <span>Selettore numeri (1–90)</span>
-        <button type="button" class="mini-link-btn" id="togglePickerBtn">Nascondi</button>
+        <button type="button" class="mini-link-btn" id="togglePickerBtn" aria-expanded="true">Nascondi</button>
       </div>
       <div id="numberPickerGrid" class="number-picker-grid" role="group" aria-label="Selettore numeri da 1 a 90"></div>
     </div>
@@ -271,10 +308,10 @@
       <div class="panel-section">
         <div class="panel-row-label">Opzioni</div>
         <div class="chip-group">
-          <button type="button" class="chip" id="toggleAutoMark">Auto-fagiolo</button>
-          <button type="button" class="chip" id="togglePauseHit">Pausa a premio</button>
-          <button type="button" class="chip" id="toggleEditMode">Modifica celle</button>
-          <button type="button" class="chip" id="toggleMobileFull">Griglia 9 col</button>
+          <button type="button" class="chip" id="toggleAutoMark" aria-pressed="true">Auto-fagiolo</button>
+          <button type="button" class="chip" id="togglePauseHit" aria-pressed="false">Pausa a premio</button>
+          <button type="button" class="chip" id="toggleEditMode" aria-pressed="false">Modifica celle</button>
+          <button type="button" class="chip" id="toggleMobileFull" aria-pressed="false">Griglia 9 col</button>
         </div>
       </div>
     </div>
@@ -316,7 +353,7 @@
       <h4 id="cellEditTitle">Modifica cella</h4>
       <p id="cellEditHint" class="cell-edit-hint"></p>
       <input id="cellEditInput" type="number" min="1" max="90" inputmode="numeric" class="cell-edit-input" aria-label="Nuovo numero">
-      <div id="cellEditError" class="cell-edit-error" hidden></div>
+      <div id="cellEditError" class="cell-edit-error" role="alert" hidden></div>
       <div class="dialog-btn-row">
         <button type="submit" class="pill-btn pill-btn-orange">Salva</button>
         <button type="button" class="pill-btn pill-btn-soft" id="cellEditClearBtn">Svuota</button>
