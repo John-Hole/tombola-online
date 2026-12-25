@@ -10,6 +10,9 @@
     tombola: 15,
   };
 
+  // Nella serie classica di 6 cartelle ogni cartella ha 6 colonne da 2 numeri e 3 da 1.
+  const MAX_PER_COL_SERIES = 2;
+
   function colOf(n) {
     return n === 90 ? 8 : Math.floor(n / 10);
   }
@@ -91,7 +94,10 @@
    * e restituisce le prime `count` cartelle richieste.
    */
   function generateSeries(count) {
-    const safeCount = Math.max(1, Math.min(6, Number(count) || 1));
+    const parsed = Math.floor(Number(count));
+    const safeCount = Number.isFinite(parsed)
+      ? Math.max(1, Math.min(6, parsed))
+      : 1;
 
     // Retry finché non esce uno schema perfettamente bilanciato (converge quasi sempre al 1° tentativo).
     for (let attempt = 0; attempt < 250; attempt++) {
@@ -102,7 +108,8 @@
         return shuffle(nums);
       });
 
-      // counts[card][col] = quanti numeri di quella decina vanno in quella cartella (1..3)
+      // counts[card][col] = quanti numeri di quella decina vanno in quella cartella (1..2:
+      // serie classica, nessuna colonna vuota né piena su una singola cartella)
       const counts = Array.from({ length: 6 }, () => Array(9).fill(1));
       const cardTotals = Array(6).fill(9);
       const colRem = pools.map((p) => p.length - 6); // 3,4,4,4,4,4,4,4,5
@@ -114,7 +121,7 @@
         while (r > 0 && guard < 100) {
           guard++;
           const candidates = shuffle([0, 1, 2, 3, 4, 5]).filter(
-            (ci) => counts[ci][c] < 3 && cardTotals[ci] < 15
+            (ci) => counts[ci][c] < MAX_PER_COL_SERIES && cardTotals[ci] < 15
           );
           if (!candidates.length) {
             ok = false;
@@ -145,7 +152,7 @@
       }
 
       if (ok) {
-        const selected = cards.slice(0, safeCount);
+        const selected = shuffle(cards).slice(0, safeCount);
         if (validateCardSet(selected).valid) {
           return selected;
         }
@@ -201,14 +208,13 @@
         return shuffle(arr);
       });
       if (pools.some((p) => p.length === 0)) continue;
+      const expandableCols = pools
+        .map((p, idx) => (p.length >= 2 ? idx : -1))
+        .filter((idx) => idx >= 0);
+      if (expandableCols.length < 6) continue;
       const counts = Array(9).fill(1);
-      let rem = 6;
-      while (rem > 0) {
-        const c = Math.floor(Math.random() * 9);
-        if (counts[c] < 3 && counts[c] < pools[c].length) {
-          counts[c]++;
-          rem--;
-        }
+      for (const c of shuffle(expandableCols).slice(0, 6)) {
+        counts[c]++;
       }
       const card = buildCardFromCounts(counts, pools);
       if (card) {
@@ -227,6 +233,10 @@
   function validateCardSet(cards) {
     const errors = [];
     const seen = new Set();
+
+    if (!Array.isArray(cards) || cards.length < 1 || cards.length > 6) {
+      return { valid: false, errors: ["Il set deve contenere da 1 a 6 cartelle."] };
+    }
 
     cards.forEach((card, ci) => {
       if (!Array.isArray(card) || card.length !== 3) {
@@ -263,8 +273,8 @@
       }
       for (let c = 0; c < 9; c++) {
         const cc = colCount(card, c);
-        if (cc < 1 || cc > 3) {
-          errors.push(`Cartella ${ci + 1} col ${c + 1}: ${cc} numeri (ammessi 1-3)`);
+        if (cc < 1 || cc > MAX_PER_COL_SERIES) {
+          errors.push(`Cartella ${ci + 1} col ${c + 1}: ${cc} numeri (ammessi 1-2)`);
         }
         if (!isColumnOrdered(card, c)) {
           errors.push(`Cartella ${ci + 1} col ${c + 1}: ordine verticale errato`);
@@ -412,7 +422,7 @@
     // non segnata della stessa riga (che abbia >= 2 numeri in questa cartella) e inserisci `num` in (r, c).
     for (const r of rowOrder) {
       if (card[r][c] !== null) continue;
-      if (colCount(card, c) >= 3) continue;
+      if (colCount(card, c) >= MAX_PER_COL_SERIES) continue;
 
       const removableCols = [];
       for (let c2 = 0; c2 < 9; c2++) {
@@ -478,7 +488,7 @@
     // Strategia 2c: se (r, c) è vuota ma in un'altra colonna c2 di r c'è un numero non segnato
     // sostituisci il numero di (r, c2) con NULL e trova una colonna c2 libera su r2 dove spostare un buco.
     for (const r of rowOrder) {
-      if (card[r][c] !== null || colCount(card, c) >= 3) continue;
+      if (card[r][c] !== null || colCount(card, c) >= MAX_PER_COL_SERIES) continue;
       for (let c2 = 0; c2 < 9; c2++) {
         if (c2 === c) continue;
         const valA = card[r][c2];
@@ -525,7 +535,7 @@
     // verso una colonna libera di r2? No, se è vuoto su preferredRow e piena (3), non può avere un buco su preferredRow!
     // Quindi l'unico caso restante è Strategia 2 ma permettendo di rimuovere un numero called non marcato.
     for (const r of rowOrder) {
-      if (card[r][c] !== null || colCount(card, c) >= 3) continue;
+      if (card[r][c] !== null || colCount(card, c) >= MAX_PER_COL_SERIES) continue;
       for (let c2 = 0; c2 < 9; c2++) {
         if (c2 === c) continue;
         const v2 = card[r][c2];
@@ -760,6 +770,9 @@
     if (card[row][col] === null && rowCount(card, row) >= 5) {
       return { ok: false, error: "Questa riga ha già 5 numeri. Modifica una cella piena." };
     }
+    if (card[row][col] === null && colCount(card, col) >= MAX_PER_COL_SERIES) {
+      return { ok: false, error: "Questa colonna ha già il massimo di 2 numeri." };
+    }
 
     card[row][col] = num;
 
@@ -804,6 +817,7 @@
 
   root.TombolaEngine = {
     GOAL_THRESHOLD,
+    MAX_PER_COL_SERIES,
     SMORFIA,
     colOf,
     colRange,
@@ -815,4 +829,4 @@
     applyExtractedNumber,
     manualEditCell,
   };
-})(window);
+})(typeof globalThis !== "undefined" ? globalThis : window);
